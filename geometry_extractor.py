@@ -16,10 +16,10 @@ from qgis.PyQt.QtWidgets import (
     QAction, QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel,
     QComboBox, QLineEdit, QPushButton, QFileDialog, QMessageBox,
     QTableWidget, QTableWidgetItem, QHeaderView, QPlainTextEdit,
-    QSplitter, QGroupBox, QAbstractItemView, QApplication
+    QSplitter, QGroupBox, QAbstractItemView, QApplication, QCheckBox
 )
 from osgeo import gdal, ogr
-from qgis.core import QgsProject, QgsVectorLayer, QgsWkbTypes
+from qgis.core import QgsProject, QgsVectorLayer, QgsWkbTypes, QgsFeatureRequest
 
 
 class GeometryExtractorDialog(QDialog):
@@ -79,6 +79,14 @@ class GeometryExtractorDialog(QDialog):
         self.layer_combo = QComboBox()
         self.layer_combo.setEnabled(False)
         source_form.addRow("Feature Class / Layer:", self.layer_combo)
+
+        self.selected_only_checkbox = QCheckBox("Selected features only")
+        self.selected_only_checkbox.setChecked(False)
+        self.selected_only_checkbox.setEnabled(True)
+        self.selected_only_checkbox.setToolTip(
+            "When enabled, extract only features currently selected in the loaded QGIS layer."
+        )
+        source_form.addRow("", self.selected_only_checkbox)
 
         self.format_combo = QComboBox()
         self.format_combo.addItem("WKT", "wkt")
@@ -173,6 +181,7 @@ class GeometryExtractorDialog(QDialog):
         self.source_path_edit.setEnabled(not is_qgis)
         self.browse_button.setEnabled(not is_qgis)
         self.refresh_layers_btn.setEnabled(is_qgis)
+        self.selected_only_checkbox.setEnabled(is_qgis)
 
         self.source_path = ""
         self.source_path_edit.clear()
@@ -348,13 +357,29 @@ class GeometryExtractorDialog(QDialog):
 
     def _extract_qgis_layer(self, layer):
         count = 0
-        total = layer.featureCount()
+        selected_only = self.selected_only_checkbox.isChecked()
+        if selected_only:
+            selected_ids = layer.selectedFeatureIds()
+            if not selected_ids:
+                raise RuntimeError(
+                    "Selected features only is enabled, but the selected layer has no "
+                    "selected features. Select one or more features or uncheck the option."
+                )
+            request = QgsFeatureRequest().setFilterFids(selected_ids)
+            features = layer.getFeatures(request)
+            total = len(selected_ids)
+            scope_label = "selected"
+        else:
+            features = layer.getFeatures()
+            total = layer.featureCount()
+            scope_label = "layer"
+
         self.status_label.setText(
-            "Reading QGIS layer... reported feature count: {}".format(total)
+            "Reading {} feature(s) from QGIS {}...".format(total, scope_label)
         )
         QApplication.processEvents()
 
-        for feature in layer.getFeatures():
+        for feature in features:
             geom = feature.geometry()
             if geom is None or geom.isNull():
                 geometry_type = "None"
