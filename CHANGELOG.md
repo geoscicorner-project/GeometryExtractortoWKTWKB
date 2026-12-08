@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+- Added an optional **Selected features only** checkbox for loaded QGIS map layers.
+- The option is unchecked by default; when enabled, only currently selected features are extracted.
+- Added a warning when selected-only extraction is requested with no selected features.
+- The option is disabled for external File Geodatabase and Shapefile sources.
+
 ## 0.3.1
 - Fixed the dialog constructor to accept the QGIS interface object passed by the plugin launcher.
 - Retained support for loaded QGIS project vector layers, File Geodatabases, and Shapefiles.
