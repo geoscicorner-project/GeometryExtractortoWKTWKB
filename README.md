@@ -5,6 +5,7 @@ A QGIS plugin for extracting and inspecting vector feature geometries as WKT or 
 ## Features
 
 - Read vector layers already loaded in the current QGIS project.
+- Optionally extract only currently selected features from a loaded QGIS layer (disabled by default).
 - Read File Geodatabases (`.gdb`) and Shapefiles (`.shp`) directly.
 - Export geometry as WKT or WKB hexadecimal text (little-endian).
 - Preview up to 2,000 features in the table.
@@ -21,7 +22,7 @@ A QGIS plugin for extracting and inspecting vector feature geometries as WKT or 
 5. Select **WKT** or **WKB (HEX, little-endian)**.
 6. Click **Extract Geometry**.
 
-The plugin reads all features from the selected layer, not only the currently selected features.
+By default, the plugin reads all features from the selected layer. Enable **Selected features only** to extract only the features currently selected in that QGIS layer. If the option is enabled but no features are selected, the plugin displays a warning and does not run the extraction.
 
 ## Using an external data source
 
